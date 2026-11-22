@@ -1,5 +1,6 @@
 package io.github.tsitle.lib_xrtxp.rtsp.msgs;
 
+import io.github.tsitle.lib_xrtxp.rtsp.sdp.constants.RtspProtoSdpMediaDirection;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -380,14 +381,15 @@ public class ClientRequestInputSvcTest {
 				"CSeq: " + Long.toUnsignedString(cseqCorrect),
 				"Content-Base: rtsps://USER:PASS@localhost:12345/existing_stream?param=value",
 				"Content-Type: " + RtspMimeType.SDP.getStrValue(),
-				"Content-Length: 142",
+				"Content-Length: 154",
 				"",
 				"v=0",
 				"o=- 1781786500001 1781786500002 IN IP4 127.0.0.1",
 				//
 				"m=audio 0 RTP/SAVP 101",
 				"a=rtpmap:101 L16/8000/1",
-				"a=control:substreamidf528764d_081eb523"
+				"a=control:substreamidf528764d_081eb523",
+				"a=recvonly"
 			);
 
 		RtspRequestBasics resRequBas = recvRequest(msgLines);
@@ -400,7 +402,9 @@ public class ClientRequestInputSvcTest {
 				"rtsps://localhost:12345/existing_stream/?param=value",
 				cliPtrSessionInfo.ptr().getRhAnnouncedSdpStc().orElseThrow().getContentBase().orElseThrow()
 			);
-		assertTrue(cliPtrSessionInfo.ptr().getRhAnnouncedSdpStc().orElseThrow().findFirstMediaEntryOfType(RtspProtoSdpMediaType.AUDIO).isPresent());
+		assertTrue(cliPtrSessionInfo.ptr().getRhAnnouncedSdpStc().orElseThrow()
+				.findFirstMediaEntryOfType(RtspProtoSdpMediaType.AUDIO, RtspProtoSdpMediaDirection.RECVONLY)
+				.isPresent());
 
 		++cseqCorrect;
 	}

@@ -142,7 +142,7 @@ public class ClientRrSvcTest {
 				"CSeq: 1",
 				"Content-Base: rtsps://USER:PASS@localhost:12345/existing_stream?param=value",
 				"Content-Type: " + RtspMimeType.SDP.getStrValue(),
-				"Content-Length: 144",
+				"Content-Length: 142",
 				"",
 				"v=0",
 				"o=- 1781786500001 1781786500002 IN IP4 127.0.0.1",
@@ -162,7 +162,9 @@ public class ClientRrSvcTest {
 				"rtsps://localhost:12345/existing_stream/?param=value",
 				cliPtrSessionInfo.ptr().getRhAnnouncedSdpStc().orElseThrow().getContentBase().orElseThrow()
 			);
-		assertTrue(cliPtrSessionInfo.ptr().getRhAnnouncedSdpStc().orElseThrow().findFirstMediaEntryOfType(RtspProtoSdpMediaType.AUDIO).isPresent());
+		assertTrue(cliPtrSessionInfo.ptr().getRhAnnouncedSdpStc().orElseThrow()
+				.findFirstMediaEntryOfType(RtspProtoSdpMediaType.AUDIO, null)
+				.isPresent());
 
 		// ----------------------------------------------------
 

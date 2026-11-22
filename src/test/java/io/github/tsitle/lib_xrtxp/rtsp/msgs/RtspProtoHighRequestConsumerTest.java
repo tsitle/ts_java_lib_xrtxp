@@ -4,6 +4,7 @@ import io.github.tsitle.lib_xrtxp.rtsp.data_rr.*;
 import io.github.tsitle.lib_xrtxp.rtsp.exceptions.*;
 import io.github.tsitle.lib_xrtxp.rtsp.ids.*;
 import io.github.tsitle.lib_xrtxp.rtsp.misctypes.*;
+import io.github.tsitle.lib_xrtxp.rtsp.sdp.constants.RtspProtoSdpMediaDirection;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import io.github.tsitle.lib_xrtxp.common.buffers.BufferExt;
@@ -152,6 +153,7 @@ class RtspProtoHighRequestConsumerTest {
 				"a=control:substreamidf528764d_dbbd5deb",
 				"a=key-mgmt:mikey AQAFAElq4SIBAAA6zCzrAAAAAAsA7d5mHVUyqcsKEP9Ynnh3rIApS64s5GNDOb4BAAAAHgABAQEBEAIBAQMBFA" +
 						"QBDgUBAAcBAQgBAQoBAQsBCgAAACcAIQAepnM1qcQLCtXMUZ8imXhhE4K37b1PTMal3WhDgdssBAAAAAEA",
+				"a=sendonly",
 				//
 				"m=audio 0 RTP/SAVP 101",
 				"b=AS:128",
@@ -283,7 +285,7 @@ class RtspProtoHighRequestConsumerTest {
 		assertEquals("IP4", mediaEntry.connectionInfo().addrType());
 		assertEquals("224.2.1.5", mediaEntry.connectionInfo().addrVal());
 		assertEquals("", mediaEntry.bandwidth());
-		assertEquals(6, mediaEntry.attributes().size());
+		assertEquals(7, mediaEntry.attributes().size());
 		assertEquals("rtpmap:112 H264/90000", mediaEntry.attributes().get(0));
 		assertEquals("rtpmap:113 H265/80000", mediaEntry.attributes().get(1));
 		assertEquals("rtpmap:114 H266/70000", mediaEntry.attributes().get(2));
@@ -292,6 +294,7 @@ class RtspProtoHighRequestConsumerTest {
 		assertEquals("key-mgmt:mikey AQAFAElq4SIBAAA6zCzrAAAAAAsA7d5mHVUyqcsKEP9Ynnh3rIApS64s5GNDOb4BAAAAHgABA" +
 				"QEBEAIBAQMBFAQBDgUBAAcBAQgBAQoBAQsBCgAAACcAIQAepnM1qcQLCtXMUZ8imXhhE4K37b1PTMal3WhDgdssBAAAAAEA",
 				mediaEntry.attributes().get(5));
+		assertEquals("sendonly", mediaEntry.attributes().get(6));
 		SrtxpKmd srtxpKmd = outputDataRequ.requAnnouncedSdpStc.extractMediaEntrySrtxpKmd(mediaEntry).orElseThrow();
 		assertFalse(srtxpKmd.getMetaIsForLegacySdes());
 		assertFalse(srtxpKmd.getMetaTagForLegacySdes().isPresent());
@@ -369,7 +372,9 @@ class RtspProtoHighRequestConsumerTest {
 
 		// --------------------------------------------------------------------
 
-		mediaEntry = outputDataRequ.requAnnouncedSdpStc.findFirstMediaEntryOfType(RtspProtoSdpMediaType.VIDEO).orElseThrow();
+		mediaEntry = outputDataRequ.requAnnouncedSdpStc
+				.findFirstMediaEntryOfType(RtspProtoSdpMediaType.VIDEO, RtspProtoSdpMediaDirection.SENDONLY)
+				.orElseThrow();
 		assertEquals(3, mediaEntry.header().formatList().size());
 		String meFmt = mediaEntry.header().formatList().getFirst();
 		String meRtpMap = outputDataRequ.requAnnouncedSdpStc.extractMediaEntryRtpMapForFormat(mediaEntry, meFmt).orElseThrow();

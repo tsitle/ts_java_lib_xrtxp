@@ -495,10 +495,10 @@ public class FullBidirRequRespSvcTest {
 
 		// find Sub-Stream IDs - method 2
 		RtspProtoIdSubStream tmpM2IdSsVideo = cliPtrSiForCt.ptr().getRhDescribeSdpStc().orElseThrow()
-				.findFirstMediaEntryOfType(RtspProtoSdpMediaType.VIDEO).orElseThrow()
+				.findFirstMediaEntryOfType(RtspProtoSdpMediaType.VIDEO, null).orElseThrow()
 				.controlId();
 		RtspProtoIdSubStream tmpM2IdSsAudio = cliPtrSiForCt.ptr().getRhDescribeSdpStc().orElseThrow()
-				.findFirstMediaEntryOfType(RtspProtoSdpMediaType.AUDIO).orElseThrow()
+				.findFirstMediaEntryOfType(RtspProtoSdpMediaType.AUDIO, null).orElseThrow()
 				.controlId();
 
 		assertEquals(idSsVideo, tmpM2IdSsVideo);
@@ -610,10 +610,10 @@ public class FullBidirRequRespSvcTest {
 
 		// find Sub-Stream IDs
 		RtspProtoIdSubStream idSsVideo = cliPtrSiForCt.ptr().getRhDescribeSdpStc().orElseThrow()
-				.findFirstMediaEntryOfType(RtspProtoSdpMediaType.VIDEO).orElseThrow()
+				.findFirstMediaEntryOfType(RtspProtoSdpMediaType.VIDEO, null).orElseThrow()
 				.controlId();
 		RtspProtoIdSubStream idSsAudio = cliPtrSiForCt.ptr().getRhDescribeSdpStc().orElseThrow()
-				.findFirstMediaEntryOfType(RtspProtoSdpMediaType.AUDIO).orElseThrow()
+				.findFirstMediaEntryOfType(RtspProtoSdpMediaType.AUDIO, null).orElseThrow()
 				.controlId();
 
 		assertFalse(idSsVideo.isEmpty());
@@ -1032,11 +1032,11 @@ public class FullBidirRequRespSvcTest {
 		assertTrue(cliPtrSiForCt.ptr().getRhAnnouncedSdpStc().isPresent());
 		RtspProtoDataCntSdpStructured requAnnouncedSdpStc = cliPtrSiForCt.ptr().getRhAnnouncedSdpStc().orElseThrow();
 		Optional<RtspProtoSdpDataMediaEntry> tmpMediaEntry = requAnnouncedSdpStc.findFirstMediaEntryOfType(
-				RtspProtoSdpMediaType.VIDEO
+				RtspProtoSdpMediaType.VIDEO, null
 			);
 		assertTrue(tmpMediaEntry.isPresent());
 		tmpMediaEntry = requAnnouncedSdpStc.findFirstMediaEntryOfType(
-				RtspProtoSdpMediaType.AUDIO
+				RtspProtoSdpMediaType.AUDIO, null
 			);
 		assertTrue(tmpMediaEntry.isPresent());
 
@@ -1091,7 +1091,7 @@ public class FullBidirRequRespSvcTest {
 		assertTrue(cliPtrSiForCt.ptr().getRhAnnouncedSdpStc().isPresent());
 		RtspProtoDataCntSdpStructured requAnnouncedSdpStc = cliPtrSiForCt.ptr().getRhAnnouncedSdpStc().orElseThrow();
 		Optional<RtspProtoSdpDataMediaEntry> tmpMediaEntry = requAnnouncedSdpStc.findFirstMediaEntryOfType(
-				RtspProtoSdpMediaType.VIDEO
+				RtspProtoSdpMediaType.VIDEO, null
 			);
 		assertTrue(tmpMediaEntry.isPresent());
 		RtspProtoIdSubStream tmpIdSs = tmpMediaEntry.get().controlId();
@@ -1104,7 +1104,7 @@ public class FullBidirRequRespSvcTest {
 		assertEquals(2, tmpSrtxpKmd.get().getMetaTagForLegacySdes().orElseThrow());
 
 		tmpMediaEntry = requAnnouncedSdpStc.findFirstMediaEntryOfType(
-				RtspProtoSdpMediaType.AUDIO
+				RtspProtoSdpMediaType.AUDIO, null
 			);
 		assertTrue(tmpMediaEntry.isPresent());
 		tmpIdSs = tmpMediaEntry.get().controlId();
