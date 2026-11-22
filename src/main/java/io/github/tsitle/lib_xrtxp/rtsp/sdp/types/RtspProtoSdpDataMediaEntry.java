@@ -1,5 +1,6 @@
 package io.github.tsitle.lib_xrtxp.rtsp.sdp.types;
 
+import io.github.tsitle.lib_xrtxp.rtsp.sdp.constants.RtspProtoSdpMediaDirection;
 import org.jspecify.annotations.NonNull;
 import io.github.tsitle.lib_xrtxp.rtsp.ids.RtspProtoIdSubStream;
 
@@ -12,6 +13,7 @@ public record RtspProtoSdpDataMediaEntry(
 			@NonNull String title,
 			@NonNull RtspProtoSdpDataConnectionMedia connectionInfo,
 			@NonNull String bandwidth,
+			@NonNull RtspProtoSdpMediaDirection mediaDirection,
 			@NonNull List<@NonNull String> attributes
 		) {
 
@@ -22,6 +24,7 @@ public record RtspProtoSdpDataMediaEntry(
 				"",
 				new RtspProtoSdpDataConnectionMedia("", "", ""),
 				"",
+				RtspProtoSdpMediaDirection.DONTKNOW,
 				new ArrayList<>()
 			);
 		if (header.isEmpty()) {
@@ -40,6 +43,7 @@ public record RtspProtoSdpDataMediaEntry(
 				(! title.isBlank() ? ", title='" + title + "'" : "") +
 				(! connectionInfo.isEmpty() ? ", connectionInfo=" + connectionInfo : "") +
 				(! bandwidth.isBlank() ? ", bandwidth='" + bandwidth + "'" : "") +
+				", mediaDirection=" + mediaDirection +
 				(! attributes.isEmpty() ? ", attributes=" + listOfStringsToString(attributes) : "") +
 				"]";
 	}

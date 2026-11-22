@@ -1,5 +1,6 @@
 package io.github.tsitle.lib_xrtxp.rtsp.data_rr;
 
+import io.github.tsitle.lib_xrtxp.rtsp.sdp.constants.RtspProtoSdpMediaDirection;
 import io.github.tsitle.lib_xrtxp.rtsp.sdp.types.*;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -219,6 +220,7 @@ public final class RtspProtoDataCntSdpStructured {
 				lastEntry.title(),
 				new RtspProtoSdpDataConnectionMedia(lastEntry.connectionInfo()),
 				lastEntry.bandwidth(),
+				lastEntry.mediaDirection(),
 				new ArrayList<>(lastEntry.attributes())
 			));
 	}
@@ -236,6 +238,7 @@ public final class RtspProtoDataCntSdpStructured {
 				value.strip(),
 				new RtspProtoSdpDataConnectionMedia(lastEntry.connectionInfo()),
 				lastEntry.bandwidth(),
+				lastEntry.mediaDirection(),
 				new ArrayList<>(lastEntry.attributes())
 			));
 	}
@@ -253,6 +256,7 @@ public final class RtspProtoDataCntSdpStructured {
 				lastEntry.title(),
 				new RtspProtoSdpDataConnectionMedia(value),
 				lastEntry.bandwidth(),
+				lastEntry.mediaDirection(),
 				new ArrayList<>(lastEntry.attributes())
 			));
 	}
@@ -270,6 +274,25 @@ public final class RtspProtoDataCntSdpStructured {
 				lastEntry.title(),
 				new RtspProtoSdpDataConnectionMedia(lastEntry.connectionInfo()),
 				value.strip(),
+				lastEntry.mediaDirection(),
+				new ArrayList<>(lastEntry.attributes())
+			));
+	}
+	public void updateLastMediaEntryDirection(@NonNull RtspProtoSdpMediaDirection value) {
+		if (isWriteProtected) {
+			throw new IllegalStateException(getClass().getSimpleName() + ": Object is write protected");
+		}
+		if (mediaEntries.isEmpty()) {
+			throw new IllegalArgumentException(getClass().getSimpleName() + ": No media entries available");
+		}
+		RtspProtoSdpDataMediaEntry lastEntry = mediaEntries.getLast();
+		mediaEntries.set(mediaEntries.size() - 1, new RtspProtoSdpDataMediaEntry(
+				lastEntry.controlId().clone(),
+				new RtspProtoSdpDataMediaEntryHeader(lastEntry.header()),
+				lastEntry.title(),
+				new RtspProtoSdpDataConnectionMedia(lastEntry.connectionInfo()),
+				lastEntry.bandwidth(),
+				value,
 				new ArrayList<>(lastEntry.attributes())
 			));
 	}
@@ -289,14 +312,19 @@ public final class RtspProtoDataCntSdpStructured {
 	/**
 	 * Find the first media entry of a given type.
 	 * @param mediaType Media type to search for
+	 * @param mediaDirection Optional: media direction to search for
 	 * @return Media entry
 	 */
-	public Optional<RtspProtoSdpDataMediaEntry> findFirstMediaEntryOfType(@NonNull RtspProtoSdpMediaType mediaType) {
+	public Optional<RtspProtoSdpDataMediaEntry> findFirstMediaEntryOfType(
+				@NonNull RtspProtoSdpMediaType mediaType,
+				@Nullable RtspProtoSdpMediaDirection mediaDirection
+			) {
 		if (mediaType == RtspProtoSdpMediaType.UNKNOWN) {
 			throw new IllegalArgumentException(getClass().getSimpleName() + ": Media Type is not set");
 		}
 		return mediaEntries.stream()
 				.filter(entry -> entry.header().mediaType() == mediaType)
+				.filter(entry -> mediaDirection == null || entry.mediaDirection() == mediaDirection)
 				.findFirst();
 	}
 

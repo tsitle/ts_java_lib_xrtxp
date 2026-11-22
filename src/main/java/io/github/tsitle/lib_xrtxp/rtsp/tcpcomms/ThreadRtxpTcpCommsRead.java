@@ -401,6 +401,9 @@ final class ThreadRtxpTcpCommsRead extends ThreadRtxpTcpCommsBase {
 		final int bufSz = cacheSockBuf.getUsed();
 		int bufRem = bufSz;
 		int consumed = 0;
+
+		//System.out.println("---- parseCachedData(): " + new String(cacheSockBuf.getBaPtr(), 0, bufSz));
+
 		for (int ix = 0; ix < bufSz; ) {
 			byte b = cacheSockBuf.get(ix++);
 			--bufRem;

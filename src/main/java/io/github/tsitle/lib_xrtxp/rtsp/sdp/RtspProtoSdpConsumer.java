@@ -1,5 +1,6 @@
 package io.github.tsitle.lib_xrtxp.rtsp.sdp;
 
+import io.github.tsitle.lib_xrtxp.rtsp.sdp.constants.RtspProtoSdpMediaDirection;
 import io.github.tsitle.lib_xrtxp.rtsp.sdp.types.*;
 import org.jspecify.annotations.NonNull;
 import io.github.tsitle.lib_xrtxp.rtsp.data_rr.RtspProtoDataCntSdpRaw;
@@ -658,6 +659,11 @@ public final class RtspProtoSdpConsumer implements RtspProtoSdpConsumerInterface
 		//
 		if (entryVal.toLowerCase().startsWith("control:")) {
 			outputSdp.updateLastMediaEntryControlId(entryVal.substring("control:".length()).strip());
+		} else if (entryVal.strip().equals("recvonly") || entryVal.strip().equals("sendonly")) {
+			outputSdp.updateLastMediaEntryDirection(
+					entryVal.strip().equals("recvonly") ?
+							RtspProtoSdpMediaDirection.RECVONLY : RtspProtoSdpMediaDirection.SENDONLY
+				);
 		}
 	}
 
