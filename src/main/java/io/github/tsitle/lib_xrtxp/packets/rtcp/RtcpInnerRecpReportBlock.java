@@ -27,8 +27,8 @@ public final class RtcpInnerRecpReportBlock implements Cloneable {
 	private @NonNull RtspProtoIdXsrc bdSsrcSource = RtspProtoIdXsrc.ofEmpty();
 	/** Raw value of the fraction of RTP data packets from sender lost since the previous RR packet was sent (8 bits) */
 	private final byte bdFractionLostBy;
-	/** The total number of RTP data packets from sender that have been lost since the beginning of reception (24 bits) */
-	private int bdCumLost;
+	/** The total number of RTP data packets from sender that have been lost since the beginning of reception (signed 24 bits) */
+	private final int bdCumLost;
 	/** Rollover Counter for the highest sequence number received (16 bits) */
 	private final short bdExtHighestSeqNr_rolloverCounter;
 	/** Sequence number for the highest sequence number received (16 bits) */
@@ -45,7 +45,7 @@ public final class RtcpInnerRecpReportBlock implements Cloneable {
 	 * @param itemNr Item number
 	 * @param ssrcSource SSRC of the source stream
 	 * @param fractionLostRaw Fraction loss
-	 * @param cumLost Cumulative lost
+	 * @param cumLost Cumulative lost (signed 24 bits)
 	 * @param highSeqNrRolloverCounter Highest sequence number rollover counter
 	 * @param highSeqNrSequNr Highest sequence number
 	 * @param jitter Jitter
@@ -66,7 +66,7 @@ public final class RtcpInnerRecpReportBlock implements Cloneable {
 		this.itemNr = itemNr;
 		this.bdSsrcSource.copyFrom(ssrcSource);
 		this.bdFractionLostBy = fractionLostRaw;
-		this.bdCumLost = (cumLost & 0x00FF_FFFF);
+		this.bdCumLost = Math.clamp(cumLost, -0x800000, 0x7fffff);  // -8388608 .. 8388607
 		this.bdExtHighestSeqNr_rolloverCounter = highSeqNrRolloverCounter;
 		this.bdExtHighestSeqNr_sequNr.copyFrom(highSeqNrSequNr);
 		this.bdJitter = jitter;
@@ -159,6 +159,10 @@ public final class RtcpInnerRecpReportBlock implements Cloneable {
 		int lsr = bb.getInt();
 		int dlsrRaw = bb.getInt();
 
+		// sign-extend the 24-bit value back to 32 bits
+		cumLost = ((cumLost << 8) >> 8);
+
+		//
 		RtspProtoIdXsrc tmpSsrcObj = RtspProtoIdXsrc.ofEmpty();
 		try {
 			tmpSsrcObj.setId32bit(Integer.toUnsignedLong(tmpSsrcInt));
@@ -184,8 +188,6 @@ public final class RtcpInnerRecpReportBlock implements Cloneable {
 				lsr,
 				0.0
 			);
-		// sign-extend the 24-bit value back to 32 bits
-		tmpBlock.bdCumLost = ((tmpBlock.bdCumLost << 8) >> 8);
 		// keep raw DLSR exactly (avoid int->double->int precision loss)
 		tmpBlock.bdDlsr = dlsrRaw;
 		return tmpBlock;
