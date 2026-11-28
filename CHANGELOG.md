@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.2.5] - 2026-11-28
+
+### Fixed
+
+- handling of 'Cumulative number of packets lost' value in RTCP Receiver Report (RR) blocks
+
 ## [1.2.4] - 2026-11-22
 
 ### Added
